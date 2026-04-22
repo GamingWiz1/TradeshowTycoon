@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>2‑Minute Event Reality Check</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1f2937);
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      background: #020617;
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      padding: 34px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      opacity: 0.75;
+      margin-bottom: 28px;
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 22px;
+    }
+
+    .choices button {
+      width: 100%;
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .choices button:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .progress {
+      margin-top: 18px;
+      font-size: 13px;
+      opacity: 0.6;
+      text-align: right;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .result h2 {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+
+    ul {
+      text-align: left;
+      line-height: 1.65;
+      margin-top: 16px;
+    }
+
+    .cta {
+      margin-top: 22px;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 22px;
+      font-size: 17px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .cta.secondary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .cta:hover {
+      opacity: 0.9;
+    }
+
+    .small-note {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    /* Weekly Mantra styling */
+    .mantra {
+      margin: 22px 0;
+      padding: 18px 20px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .mantra strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      opacity: 0.75;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game-container">
+    <h1>2‑Minute Event Reality Check</h1>
+    <div class="subtitle">
+      Answer just 3 short questions.<br/>
+      Get a clearer signal on where your event strategy has the most upside.
+    </div>
+
+    <div id="content"></div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <script>
+    const intro = `
+      <div class="question">
+        Are you open to answering <strong>just 3 short questions</strong>?
+      </div>
+      <p>
+        It takes about <strong>2 minutes</strong> and gives you:
+      </p>
+      <ul>
+        <li>A clearer view of where your event strategy has the most growth potential</li>
+        <li>A reality check on what you’re optimizing for today</li>
+        <li>Access to current insights shaping live experiences</li>
+      </ul>
+
+      <button class="cta" onclick="renderQuestion(0)">
+        Yes — let’s do it
+      </button>
+
+      <div class="small-note">
+        No forms. No pitch. Just perspective.
+      </div>
+    `;
+
+    const questions = [
+      {
+        question: "Where do you see the most opportunity for growth right now?",
+        choices: [
+          "Attendance",
+          "Sponsorship",
+          "Turnkey booths",
+          "Experiential moments",
+          "Logistics / operations",
+          "Engagement",
+          "Registration",
+          "AI & emerging tech"
+        ]
+      },
+      {
+        question: "What tends to consume the most energy during your events?",
+        choices: [
+          "Driving the right audience",
+          "Delivering sponsor value",
+          "Executing consistently across vendors",
+          "Standing out on a crowded floor",
+          "Managing last‑minute changes",
+          "Measuring real impact"
+        ]
+      },
+      {
+        question: "When participants leave your event, what do you most want them to feel?",
+        choices: [
+          "Inspired",
+          "Energized",
+          "Confident",
+          "Connected",
+          "Curious",
+          "Surprised",
+          "Relieved it ran smoothly"
+        ]
+      }
+    ];
+
+    const contentEl = document.getElementById("content");
+    const progressEl = document.getElementById("progress");
+
+    function renderIntro() {
+      contentEl.innerHTML = intro;
+      progressEl.textContent = "";
+    }
+
+    function renderQuestion(index) {
+      const q = questions[index];
+      contentEl.innerHTML = `
+        <div class="question">${q.question}</div>
+        <div class="choices">
+          ${q.choices.map(choice => `
+            <button onclick="handleAnswer(${index})">${choice}</button>
+          `).join("")}
+        </div>
+      `;
+      progressEl.textContent = `Question ${index + 1} of ${questions.length}`;
+    }
+
+    function handleAnswer(index) {
+      if (index + 1 < questions.length) {
+        renderQuestion(index + 1);
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      contentEl.innerHTML = `
+        <div class="result">
+          <h2>✅ Insight Unlocked</h2>
+
+          <p>
+            Your answers point to a familiar pattern we see across
+            modern live‑event teams:
+          </p>
+
+          <p>
+            The opportunity rarely sits in just one tactic — it lives
+            in how strategy, experience, and execution connect.
+          </p>
+
+          <div class="mantra">
+            <strong>This Week’s Mantra</strong>
+            “Show up curious, listen for what matters,
+            and make it easy for people to say yes.”
+          </div>
+
+          <p>
+            Based on what you shared, you’ve unlocked access to
+            the latest Freeman trends shaping live experiences.
+          </p>
+
+          <button class="cta" onclick="openTrends()">
+            View the Freeman Trends Report
+          </button>
+
+          <button class="cta secondary" onclick="contactBrendon()">
+            Schedule Strategy Session with Brendon
+          </button>
+
+          <div class="small-note">
+            brendon.winters@freeman.com
+          </div>
+        </div>
+      `;
+      progressEl.textContent = "";
+    }
+
+    function openTrends() {
+      window.location.href = "https://www.freeman.com/resources/2025-gen-z-report/";
+    }
+
+    function contactBrendon() {
+      window.location.href = "mailto:brendon.winters@freeman.com";
+    }
+
+    renderIntro();
+  </script>
+</body>
+</html>
